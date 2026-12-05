@@ -245,6 +245,26 @@
   .toast{padding:9px 14px;font-size:13px}
   .empty{padding:36px 16px}
 
+  /* ═══ загрузка / нет доступа ═══ */
+  #gate{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;
+        padding:24px;text-align:center;transition:opacity .4s}
+  #gate.out{opacity:0;pointer-events:none}
+  #gate .lg{width:84px;height:84px;border-radius:24px;overflow:hidden;border:1px solid #2a2a2e;animation:breath 1.6s ease-in-out infinite}
+  #gate .lg img{width:100%;height:100%;object-fit:cover}
+  @keyframes breath{50%{transform:scale(.94);opacity:.75}}
+  #gate .bar2{width:120px;height:3px;border-radius:3px;background:#1c1c1f;margin-top:22px;overflow:hidden}
+  #gate .bar2 i{display:block;width:40%;height:100%;background:#fff;border-radius:3px;animation:load 1s ease-in-out infinite}
+  @keyframes load{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+  #gate .wm{margin-top:14px;font-family:ui-monospace,'JetBrains Mono',monospace;font-size:12px;letter-spacing:.2em;color:#5c5c61}
+  #gate .x{width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:rgba(255,59,92,.1);
+           border:1.5px solid rgba(255,59,92,.45);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+  #gate .x svg{width:42px;height:42px}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  #gate h2{font-size:22px;font-weight:800;margin:22px 0 8px;animation:in .4s .1s both}
+  #gate p{color:var(--mute);font-size:14px;line-height:1.5;margin:0 0 22px;max-width:290px;animation:in .4s .15s both}
+  #gate .act{width:100%;max-width:320px;height:46px;font-size:15px;animation:in .4s .2s both}
+  #gate .tiers{display:flex;gap:8px;justify-content:center;margin:-6px 0 22px;animation:in .4s .18s both}
+
   /* ═══ тарифы ═══ */
   .tb{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-left:4px;flex:none}
   .pf .who b{display:flex!important;align-items:center;gap:0}
@@ -436,6 +456,7 @@
   <button data-tab="profile"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21c.8-4.4 4.2-7 8.5-7s7.7 2.6 8.5 7z"/></svg>Профиль<span class="n" id="alertN" hidden></span></button>
 </nav>
 <div class="toast" id="toast"></div>
+<div id="gate"><div class="lg"><img src="logo.jpg" alt=""></div><div class="bar2"><i></i></div><div class="wm">BBC P2P RADAR</div></div>
 
 <script>
 const REFRESH_MS=15000;
@@ -484,7 +505,20 @@ const qs=(x={})=>new URLSearchParams({fiat:S.fiat,side:S.side,banks:S.banks.join
 async function api(p,o={}){ if(DEMO)return demo(p,o);
   if(!API)throw new Error('нет адреса API — открой из бота');
   const r=await fetch(API+p,{...o,headers:{'X-Init-Data':tg?.initData||'','Content-Type':'application/json'}});
-  const j=await r.json(); if(!r.ok)throw new Error(j.error||r.status); return j }
+  const j=await r.json(); if(!r.ok){const e=new Error(j.error||r.status);e.code=j.code;e.course=j.course;if(j.code)showDenied(j);throw e} return j }
+
+/* экран «нет доступа» */
+function showDenied(j){const g=$('#gate');if(g.dataset.denied)return;g.dataset.denied=1;g.classList.remove('out');
+  const bot=(j.course||'bbccoursebot').replace('@','');
+  const txt={unpaid:['У тебя нет доступа','BBC P2P RADAR открыт только для учеников курса BBC P2P. Купи любой тариф — доступ откроется автоматически.'],
+    banned:['Доступ закрыт','Твой аккаунт заблокирован в BBC P2P RADAR.'],
+    pending:['Заявка на рассмотрении','Бот откроется, как только админ одобрит заявку.']}[j.code]||['Нет доступа',j.error||''];
+  g.innerHTML=`<div class="x"><svg viewBox="0 0 24 24" fill="none" stroke="#ff3b5c" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></div>
+    <h2>${txt[0]}</h2><p>${txt[1]}</p>
+    ${j.code==='unpaid'?`<div class="tiers"><span class="tierlbl standard">STANDARD</span><span class="tierlbl mentor">MENTOR</span><span class="tierlbl elite">ELITE</span></div>
+    <button class="act g" id="gBuy">Купить @${esc(bot)}</button>`:''}`;
+  try{tg?.HapticFeedback?.notificationOccurred('error')}catch(e){}
+  const b=$('#gBuy');if(b)b.onclick=()=>{haptic('medium');const u='https://t.me/'+bot;tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u,'_blank')}}
 
 /* тарифы */
 const TIER_C={standard:['#fff','#000','#fff'],mentor:['#2a2a2e','#fff','#6b6b72'],elite:['#000','#fff','#fff']};
@@ -704,7 +738,7 @@ function demo(p,o={}){
     return{pairs:pr.sort((a,b)=>b.spread-a.spread).slice(0,8)}}
   if(p.startsWith('/api/trades'))return{stats:{today:1240,realized:8650,turnover:184000,deals:9,position:312.5,avg:46.92},
     trades:[{id:3,side:'sell',qty:500,price:47.6,ex:'Bybit',ts:Date.now()/1000-600,pnl:340},{id:2,side:'buy',qty:500,price:46.92,ex:'Binance',ts:Date.now()/1000-3600,pnl:null},{id:1,side:'sell',qty:200,price:46.7,ex:'OKX',ts:Date.now()/1000-7200,pnl:-48}]};
-  if(p.startsWith('/api/me'))return{id:1,fiat:S.fiat,admin:true,tier:'elite'};
+  if(p.startsWith('/api/me')){if(URLP.has('deny')){showDenied({code:'unpaid',course:'bbccoursebot'});const e=new Error('no');e.code='unpaid';throw e}return{id:1,fiat:S.fiat,admin:true,tier:'elite'}}
   if(p.startsWith('/api/search'))return{users:[{id:2,nick:'Саша',handle:'sasha.p2p',tg:'sasha_trade',tier:'mentor',photo:'',stats:{month:640}},{id:3,nick:'Sam',handle:'sam.usdt',tg:'',tier:'standard',photo:'',stats:{month:120}}]};
   if(p.startsWith('/api/user'))return{id:2,nick:'Саша',handle:'sasha.p2p',tg:'sasha_trade',tier:'mentor',banner:'emerald',photo:'',stats:{month:640,rank:2,deals:312}};
   if(p.startsWith('/api/profile')){const b=o.body?JSON.parse(o.body):{};if(b.handle==='admin')throw new Error('этот юз занят');
@@ -864,7 +898,10 @@ $('#pfEdit').onclick=()=>{const p=S.pf||{};let banner=p.banner||'onyx';
 
 async function init(){
   applyFiat(S.fiat);
-  try{const me=await api('/api/me');S.me=me;if(me.fiat&&me.fiat!==S.fiat)applyFiat(me.fiat);$('#admBtn').hidden=!me.admin}catch(e){}
+  const t0=Date.now();
+  try{const me=await api('/api/me');S.me=me;if(me.fiat&&me.fiat!==S.fiat)applyFiat(me.fiat);$('#admBtn').hidden=!me.admin}
+  catch(e){if(e.code)return}
+  setTimeout(()=>$('#gate').classList.add('out'),Math.max(0,700-(Date.now()-t0)));
   renderExTabs();renderFilterLabels();
   go(['arb','trader','top','alerts','profile','admin'].includes(URLP.get('tab'))?URLP.get('tab'):'p2p')}
 init();
