@@ -87,7 +87,7 @@
   .ad{padding:20px 16px;border-bottom:1px solid var(--line);animation:in .3s ease both}
   @keyframes in{from{opacity:0;transform:translateY(6px)}}
   .ad .h{display:flex;align-items:center;gap:8px}
-  .ava{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#000;position:relative;flex:none}
+  .ava{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff;border:1px solid #3a3a40;overflow:hidden;position:relative;flex:none}
   .ava:after{content:"";position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:var(--up);border:2px solid #000}
   .nick{font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:46vw}
   .verif{width:20px;height:20px;flex:none}
@@ -204,7 +204,7 @@
   .ticker{padding:6px 12px;font-size:11px}
   .seg{margin:4px 12px 8px;padding:3px}
   .seg button{padding:7px 16px;font-size:14px}
-  #alertKind button,#topPer button,#pfSeg button{padding:7px 4px;font-size:13px}
+  #alertKind button,#topPer button,#pfSeg button,#aMode button{padding:7px 4px;font-size:13px}
   .filters{padding:9px 12px;gap:12px}
   .dd{font-size:13px;gap:5px}.dd .coin{width:17px;height:17px;font-size:10px}
   .ficon svg{width:20px;height:20px}
@@ -245,18 +245,46 @@
   .toast{padding:9px 14px;font-size:13px}
   .empty{padding:36px 16px}
 
+  /* ═══ тарифы ═══ */
+  .tb{display:inline-block;width:17px;height:17px;vertical-align:-3px;margin-left:4px;flex:none}
+  .pf .who b{display:flex!important;align-items:center;gap:0}
+  .pf .who b .nk{color:#fff!important;font-size:inherit!important;font-weight:800!important;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pf .who b .tb{width:19px;height:19px;flex:none}.pf .who b .tierlbl{flex:none}
+  .urow .ava{width:34px;height:34px;font-size:14px}
+  .tierlbl{font-size:10px;font-weight:800;letter-spacing:.08em;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:2px}
+  .tierlbl.standard{background:#fff;color:#000}.tierlbl.mentor{background:#2a2a2e;color:#fff;border:1px solid #444}
+  .tierlbl.elite{background:#000;color:#fff;border:1px solid #fff}
+  .mk .x{font-size:10px;color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tgline{display:flex;align-items:center;gap:6px;color:var(--mute);font-size:12px;font-weight:600;margin-top:3px}
+  .tgline svg{width:13px;height:13px;flex:none}
+  .srch{position:relative;margin:8px 0 2px}
+  .srch input{width:100%;background:var(--onyx);border:1px solid var(--pill2);border-radius:13px;padding:10px 12px 10px 34px;color:#fff;font-size:14px;outline:0}
+  .srch:before{content:"⌕";position:absolute;left:12px;top:7px;color:var(--mute);font-size:18px}
+  .sres .lrow{cursor:pointer}
+  .lrow,.pod{cursor:pointer}
+  .pv-head{margin:-8px -14px 0;border-radius:22px 22px 0 0;overflow:hidden}
+  .pv-head .bn{height:110px;background-size:cover;background-position:center;position:relative}
+  .pv-head .bn:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,#111113)}
+  .pv-row{display:flex;align-items:flex-end;gap:12px;margin-top:-36px;position:relative;z-index:1;padding:0 2px}
+  .pv-row .av{width:72px;height:72px;border-radius:50%;border:3px solid #111113;background:#2a2a2e;display:grid;place-items:center;font-size:28px;font-weight:800;overflow:hidden;flex:none}
+  .pv-row .av img{width:100%;height:100%;object-fit:cover}
+  .pv-row b{display:block;font-size:19px;font-weight:800}
+  .pv-row span{color:var(--mute);font-size:13px;font-weight:600}
+  .act.tgb{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;gap:8px}
+  .act.tgb svg{width:18px;height:18px}
+
   /* ═══ профиль ═══ */
   .pf{position:relative;margin:4px 12px 0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--onyx)}
   .pf .bn{height:108px;background-size:cover;background-position:center;position:relative}
   .pf .bn:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(14,14,16,.9))}
   .pf .row{display:flex;align-items:flex-end;gap:12px;padding:0 14px 14px;margin-top:-34px;position:relative;z-index:1}
-  .pf .av{width:72px;height:72px;border-radius:50%;border:3px solid var(--onyx);background:#f7931a;display:grid;place-items:center;
+  .pf .av{width:72px;height:72px;border-radius:50%;border:3px solid var(--onyx);background:#2a2a2e;color:#fff!important;display:grid;place-items:center;
           font-size:28px;font-weight:800;color:#000;overflow:hidden;flex:none}
   .pf .av img{width:100%;height:100%;object-fit:cover}
   .pf .who{flex:1;min-width:0;padding-bottom:4px}
   .pf .who b{display:block;font-size:19px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .pf .who span{color:var(--mute);font-size:13px;font-weight:600}
-  .pf .ed{flex:none;padding:7px 12px;border-radius:999px;background:var(--pill2);font-weight:700;font-size:12px;margin-bottom:6px}
+  .pf .ed{flex:none;width:34px;height:34px;padding:0;border-radius:999px;background:var(--pill2);font-weight:700;font-size:12px;margin-bottom:6px}
   .bn-onyx{background:radial-gradient(120% 140% at 80% 0%,#2a2a30 0%,#0e0e10 55%,#000 100%)}
   .bn-radar{background-image:url(banner-radar.jpg)}
   .bn-emerald{background:radial-gradient(90% 160% at 85% 0%,rgba(22,199,132,.55),transparent 60%),linear-gradient(135deg,#03140d,#000)}
@@ -282,8 +310,8 @@
     <button class="adm" id="admBtn" hidden>🛠</button><button class="fiat" id="fiatBtn">🇺🇦 UAH ▾</button>
   </div>
   <div class="mkt" id="mkt">
-    <div class="mk b"><div class="l">Купить</div><div class="p tnum" id="mBuy">—</div><span class="chg flat" id="mBuyC">—</span></div>
-    <div class="mk s"><div class="l">Продать</div><div class="p tnum" id="mSell">—</div><span class="chg flat" id="mSellC">—</span></div>
+    <div class="mk b"><div class="l" id="mBuyL">Купить · мин</div><div class="p tnum" id="mBuy">—</div><span class="chg flat" id="mBuyC">—</span><div class="x" id="mBuyX"></div></div>
+    <div class="mk s"><div class="l" id="mSellL">Продать · макс</div><div class="p tnum" id="mSell">—</div><span class="chg flat" id="mSellC">—</span><div class="x" id="mSellX"></div></div>
   </div>
   <div class="ticker"><span class="live" id="live"></span><span style="overflow:hidden"><span class="run" id="tick">загрузка ордеров…</span></span></div>
 </header>
@@ -346,8 +374,8 @@
 <section id="tab-profile" hidden>
   <div class="pf"><div class="bn bn-onyx" id="pfBanner"></div>
     <div class="row"><div class="av" id="pfAva">?</div>
-      <div class="who"><b id="pfNick">—</b><span id="pfHandle">юз не задан</span></div>
-      <button class="ed" id="pfEdit">✎ Изменить</button></div></div>
+      <div class="who"><b id="pfNick">—</b><span id="pfHandle">юз не задан</span><div class="tgline" id="pfTg"></div></div>
+      <button class="ed" id="pfEdit">✎</button></div></div>
   <div class="sect">
     <div class="tiles" id="pfStats" style="margin-top:10px"></div>
     <h3>🔔 Алерты</h3>
@@ -362,7 +390,9 @@
 <!-- ТОП -->
 <section id="tab-top" hidden>
   <div class="sect">
-    <div class="seg" id="topPer" style="margin:10px 0 6px;display:flex"><button data-v="day" class="on g">24 часа</button><button data-v="week">Неделя</button><button data-v="month">Месяц</button></div>
+    <div class="srch"><input id="sQ" placeholder="найти трейдера по @юзу" autocapitalize="off" autocomplete="off" spellcheck="false"></div>
+    <div class="sres" id="sRes"></div>
+    <div class="seg" id="topPer" style="margin:8px 0 6px;display:flex"><button data-v="day" class="on g">24 часа</button><button data-v="week">Неделя</button><button data-v="month">Месяц</button></div>
     <div id="topBody"></div>
     <div style="color:var(--dim);font-size:12px;margin:14px 0;line-height:1.5">Профит считается по журналу в «Трейдере» и переводится в $ по курсу сделки.</div>
   </div>
@@ -372,8 +402,8 @@
 <section id="tab-admin" hidden>
   <div class="sect">
     <div class="tiles" id="aStats" style="margin-top:8px"></div>
-    <div class="sw-row" style="background:var(--onyx);border:1px solid var(--line);border-radius:16px;padding:14px">
-      <span id="aModeTxt">Доступ</span><button class="sw" id="aMode"></button></div>
+    <div class="lbl">Кто может пользоваться ботом</div>
+    <div class="seg" id="aMode" style="margin:0;display:flex"><button data-v="paid">🎓 Купившие</button><button data-v="open">🔓 Все</button><button data-v="closed">🔒 Заявки</button></div>
 
     <h3>Рассылка</h3>
     <textarea class="big-inp" id="aText" placeholder="текст для всех участников…"></textarea>
@@ -418,8 +448,8 @@ const BANKS_BY={UAH:[['mono','Monobank'],['privat','PrivatBank'],['abank','A-Б�
   TRY:[['ziraat','Ziraat'],['papara','Papara']],GEL:[['tbc','TBC'],['bog','Bank of Georgia']],PLN:[['blik','BLIK'],['pko','PKO'],['revolut','Revolut']],
   UZS:[['humo','Humo'],['uzcard','Uzcard']],AZN:[],BYN:[]};
 let BANKS=BANKS_BY.UAH,SY='₴';
-const BANK_C={mono:'#16c784',privat:'#ff3b5c',abank:'#f7931a',pumb:'#f7931a',oschad:'#16c784',izibank:'#a78bfa',sense:'#ff3b5c',sber:'#16c784',tinkoff:'#f5c518',sbp:'#a78bfa',kaspi:'#ff3b5c',halyk:'#16c784',wise:'#9fe870',revolut:'#fff',zen:'#a78bfa',ziraat:'#ff3b5c',papara:'#a78bfa',tbc:'#2a6bf2',bog:'#f7931a',blik:'#fff',humo:'#f7931a',uzcard:'#2a6bf2'};
-const AVA_C=['#f7931a','#f5b942','#fb923c','#facc15'];
+const BANK_C={mono:'#16c784',privat:'#ff3b5c',abank:'#d4d4d8',pumb:'#d4d4d8',oschad:'#16c784',izibank:'#a78bfa',sense:'#ff3b5c',sber:'#16c784',tinkoff:'#f5c518',sbp:'#a78bfa',kaspi:'#ff3b5c',halyk:'#16c784',wise:'#9fe870',revolut:'#fff',zen:'#a78bfa',ziraat:'#ff3b5c',papara:'#a78bfa',tbc:'#2a6bf2',bog:'#d4d4d8',blik:'#fff',humo:'#d4d4d8',uzcard:'#2a6bf2'};
+const AVA_C=['#2a2a2e','#1f1f23','#333338','#26262a'];
 
 const tg=window.Telegram?.WebApp;
 const URLP=new URLSearchParams(location.search);
@@ -456,12 +486,24 @@ async function api(p,o={}){ if(DEMO)return demo(p,o);
   const r=await fetch(API+p,{...o,headers:{'X-Init-Data':tg?.initData||'','Content-Type':'application/json'}});
   const j=await r.json(); if(!r.ok)throw new Error(j.error||r.status); return j }
 
+/* тарифы */
+const TIER_C={standard:['#fff','#000','#fff'],mentor:['#2a2a2e','#fff','#6b6b72'],elite:['#000','#fff','#fff']};
+const TIER_N={standard:'STANDARD',mentor:'MENTOR',elite:'ELITE'};
+function tierBadge(t){const c=TIER_C[t];if(!c)return'';
+  return `<svg class="tb" viewBox="0 0 24 24" aria-label="${t}"><path fill="${c[0]}" stroke="${c[2]}" stroke-width="1.2" d="M12 1.6l2.5 2 3.2-.3.9 3.1 2.8 1.6-1.1 3 1.1 3-2.8 1.6-.9 3.1-3.2-.3-2.5 2-2.5-2-3.2.3-.9-3.1-2.8-1.6 1.1-3-1.1-3 2.8-1.6.9-3.1 3.2.3z"/><path d="M8 12.4l2.6 2.6L16.2 9.4" stroke="${c[1]}" stroke-width="2.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`}
+const TG_ICO='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.7.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2 1.8 11.7c-1-.3-1-1 .2-1.5L20.6 3c.9-.3 1.6.2 1.3 1.3z"/></svg>';
+
 /* рынок */
 function renderMarket(m){ if(!m)return;
   const set=(id,v,c)=>{const el=$(id),old=pn(el.dataset.v);el.textContent=v?fmt(v)+' '+SY:'—';
     if(old&&v&&old!==v){el.classList.remove('flash-up','flash-down');void el.offsetWidth;el.classList.add(v>old?'flash-up':'flash-down')}
     el.dataset.v=v||'';const ce=$(id+'C');ce.className='chg '+cls(c);ce.textContent=chgTxt(c)+' 24ч'};
-  set('#mBuy',m.buy,m.chg?.buy24h);set('#mSell',m.sell,m.chg?.sell24h);S.market=m }
+  const bb=S.best||{},amt=pn(S.amount);
+  set('#mBuy',bb.buy??m.buy,m.chg?.buy24h);set('#mSell',bb.sell??m.sell,m.chg?.sell24h);S.market=m;
+  $('#mBuyL').textContent=amt?`Купить ${fmt(amt,0)} ${SY} · мин`:'Купить · мин';
+  $('#mSellL').textContent=amt?`Продать ${fmt(amt,0)} ${SY} · макс`:'Продать · макс';
+  $('#mBuyX').textContent=bb.buy?(EX[bb.buy_ex]?.name||'')+(amt?` · получишь ${fmtQ(+(amt/bb.buy).toFixed(2))} USDT`:''):(amt?'нет ордеров на эту сумму':'');
+  $('#mSellX').textContent=bb.sell?(EX[bb.sell_ex]?.name||'')+(amt?` · отдашь ${fmtQ(+(amt/bb.sell).toFixed(2))} USDT`:''):(amt?'нет ордеров на эту сумму':'') }
 
 /* вкладки бирж */
 function renderExTabs(){ $('#exTabs').innerHTML=[['','P2P'],...Object.entries(EX).map(([k,v])=>[k,v.name])]
@@ -519,7 +561,7 @@ function adHtml(a,i){
 }
 function renderList(d){
   const ads=d.ads||[],st=Object.values(d.status||{}),on=st.filter(s=>s.ok&&s.count).length;
-  renderMarket(d.market);
+  S.best=d.best;renderMarket(d.market);
   if(ads.length){const b=ads[0],m=d.market||{};
     const t=`${S.side==='buy'?'🟢 лучший курс покупки':'🔴 лучший курс продажи'} ${fmt(b.price)} ${SY} на ${EX[b.ex]?.name} · ${d.total} ордеров · ${on}/${st.length||6} бирж онлайн · 1ч: ${chgTxt(m.chg?.[S.side+'1h'])} · 24ч: ${chgTxt(m.chg?.[S.side+'24h'])}`;
     $('#tick').textContent=t+'        '+t+'        '}
@@ -576,7 +618,7 @@ function renderTrades(list){
 }
 async function loadTrader(){
   try{const [m,t]=await Promise.all([api('/api/market?fiat='+S.fiat),api('/api/trades?fiat='+S.fiat)]);
-    renderMarket(m);renderChart(m.history);{const t=`🟢 купить ${fmt(m.buy)} ${SY} ${chgTxt(m.chg?.buy24h)} · 🔴 продать ${fmt(m.sell)} ${SY} ${chgTxt(m.chg?.sell24h)} · 24ч`;$('#tick').textContent=t+'        '+t+'        '}renderStats(t.stats,m);renderTrades(t.trades);
+    S.best=null;renderMarket(m);renderChart(m.history);{const t=`🟢 купить ${fmt(m.buy)} ${SY} ${chgTxt(m.chg?.buy24h)} · 🔴 продать ${fmt(m.sell)} ${SY} ${chgTxt(m.chg?.sell24h)} · 24ч`;$('#tick').textContent=t+'        '+t+'        '}renderStats(t.stats,m);renderTrades(t.trades);
     if(!$('#cBuy').value&&m.buy){$('#cBuy').value=fmt(m.buy);$('#cSell').value=fmt(m.sell||m.buy)};calc();
     if(!$('#tPrice').value&&m.buy)$('#tPrice').placeholder=fmt(m.buy)
   }catch(e){toast('Ошибка: '+e.message)} }
@@ -655,21 +697,23 @@ function demo(p,o={}){
   const hist=Array.from({length:96},(_,i)=>({ts:i,buy:+(46.6+Math.sin(i/9)*.25+i*.004).toFixed(2),sell:+(46.1+Math.sin(i/9+.6)*.2+i*.003).toFixed(2)}));
   const market={buy:47.01,sell:46.48,chg:{buy1h:.21,buy24h:1.02,sell1h:-.12,sell24h:-.34},history:hist};
   const status=Object.fromEntries(ex.map(e=>[e,{ok:true,count:5}]));
-  if(p.startsWith('/api/orders')){const ads=mk(S.side);return{ads,total:ads.length,status,market}}
+  if(p.startsWith('/api/orders')){const ads=mk(S.side);return{ads,total:ads.length,status,market,best:{buy:46.95,buy_ex:'bybit',sell:47.32,sell_ex:'okx'}}}
   if(p.startsWith('/api/market'))return market;
   if(p.startsWith('/api/arb')){const b=mk('buy'),sl=mk('sell'),bb={},bs={};b.forEach(a=>bb[a.ex]??=a);sl.forEach(a=>bs[a.ex]??={...a,price:+(a.price+1.2).toFixed(2)});
     const pr=[];for(const x in bb)for(const y in bs)pr.push({from:x,to:y,ask:bb[x],bid:bs[y],spread:(bs[y].price-bb[x].price)/bb[x].price*100});
     return{pairs:pr.sort((a,b)=>b.spread-a.spread).slice(0,8)}}
   if(p.startsWith('/api/trades'))return{stats:{today:1240,realized:8650,turnover:184000,deals:9,position:312.5,avg:46.92},
     trades:[{id:3,side:'sell',qty:500,price:47.6,ex:'Bybit',ts:Date.now()/1000-600,pnl:340},{id:2,side:'buy',qty:500,price:46.92,ex:'Binance',ts:Date.now()/1000-3600,pnl:null},{id:1,side:'sell',qty:200,price:46.7,ex:'OKX',ts:Date.now()/1000-7200,pnl:-48}]};
-  if(p.startsWith('/api/me'))return{id:1,fiat:S.fiat,admin:true};
+  if(p.startsWith('/api/me'))return{id:1,fiat:S.fiat,admin:true,tier:'elite'};
+  if(p.startsWith('/api/search'))return{users:[{id:2,nick:'Саша',handle:'sasha.p2p',tg:'sasha_trade',tier:'mentor',photo:'',stats:{month:640}},{id:3,nick:'Sam',handle:'sam.usdt',tg:'',tier:'standard',photo:'',stats:{month:120}}]};
+  if(p.startsWith('/api/user'))return{id:2,nick:'Саша',handle:'sasha.p2p',tg:'sasha_trade',tier:'mentor',banner:'emerald',photo:'',stats:{month:640,rank:2,deals:312}};
   if(p.startsWith('/api/profile')){const b=o.body?JSON.parse(o.body):{};if(b.handle==='admin')throw new Error('этот юз занят');
-    S.dp={...(S.dp||{nick:'Nikita BBC',handle:'nikita.bbc',banner:'radar'}),...b};return{...S.dp,photo:'',stats:{month:2140,rank:1,deals:84,alerts:2}}}
+    S.dp={...(S.dp||{nick:'Nikita BBC',handle:'bbc',banner:'radar'}),...b};return{...S.dp,photo:'',tg:'borovikov_nikita',tier:'elite',stats:{month:6000,rank:1,deals:4560,alerts:2}}}
   if(p.startsWith('/api/handle')){const h=decodeURIComponent(p.split('h=')[1]||'');return{ok:!['admin','bbc.bbc','trader'].includes(h),msg:['admin','bbc.bbc','trader'].includes(h)?'занято':'свободен'}}
-  if(p.startsWith('/api/top')){const k={day:1,week:6,month:24}[S.top];return{rows:[['Nikita BBC',412],['ProfitPartner',318],['VoZyanchik',240],['mono_trade',155],['CryptoLviv',98],['Sasha_ok',61],['TraderUA',24]].map(([n,v],i)=>({name:n,profit:v*k,deals:12-i}))}}
-  if(p.startsWith('/api/admin/users'))return{mode:'open',stats:{total:148,active:63,new:9,banned:2,pending:0},users:[
-    {chat_id:1,name:'Nikita BBC',username:'borovikov_nikita',fiat:'UAH',last_seen:Date.now()/1000-30,trades:84,alerts:3,profit_month:2140,admin:true},
-    {chat_id:2,name:'Саша',username:'sasha_p2p',fiat:'UAH',last_seen:Date.now()/1000-3600,trades:31,alerts:1,profit_month:640},
+  if(p.startsWith('/api/top')){const k={day:1,week:6,month:24}[S.top];return{rows:[['Nikita BBC',250,'elite','bbc'],['ProfitPartner',318,'mentor','profit.p'],['VoZyanchik',240,'standard','vozy'],['mono_trade',155,'standard','mono.t'],['CryptoLviv',98,'mentor','lviv'],['Sasha_ok',61,'standard','sasha.p2p'],['TraderUA',24,null,'']].map(([n,v,t,h],i)=>({name:n,profit:v*k,deals:12-i,tier:t,handle:h,uid:i+1}))}}
+  if(p.startsWith('/api/admin/users'))return{mode:'paid',stats:{total:148,active:63,new:9,banned:2,pending:0},users:[
+    {chat_id:1,name:'Nikita BBC',handle:'bbc',tier:'elite',username:'borovikov_nikita',fiat:'UAH',last_seen:Date.now()/1000-30,trades:84,alerts:3,profit_month:6000,ov_month:6000,ov_rank:1,ov_deals:4560,admin:true},
+    {chat_id:2,name:'Саша',tier:'mentor',handle:'sasha.p2p',username:'sasha_p2p',fiat:'UAH',last_seen:Date.now()/1000-3600,trades:31,alerts:1,profit_month:640},
     {chat_id:3,name:'Дима',username:'dima_kz',fiat:'KZT',last_seen:Date.now()/1000-86400*2,trades:4,alerts:0,profit_month:-12,banned:1},
     {chat_id:5,name:'Ira',username:'',fiat:'RUB',last_seen:Date.now()/1000-600,trades:12,alerts:2,profit_month:88,hidden:1}]};
   if(p.startsWith('/api/admin/lb'))return{manual:[{id:1,name:'Legend',day:120,week:900,month:3400}]};
@@ -692,10 +736,35 @@ async function loadTop(){$('#topBody').innerHTML='<div class="skel"></div>';
   try{renderTop((await api('/api/top?period='+S.top)).rows)}catch(e){$('#topBody').innerHTML=`<div class="empty">${esc(e.message)}</div>`}}
 function renderTop(rows){
   if(!rows.length){$('#topBody').innerHTML='<div class="empty">Пока пусто<br><small>записывай сделки во вкладке «Трейдер»</small></div>';return}
-  const p=(r,m,c)=>r?`<div class="pod ${c}"><div class="m">${m}</div><div class="n">${esc(r.name)}</div><div class="v tnum ${cls(r.profit)}">${r.profit>0?'+':''}$${fmt(r.profit)}</div></div>`:'<div></div>';
+  const p=(r,m,c)=>r?`<div class="pod ${c}" ${r.uid?`data-pid="${r.uid}"`:''}><div class="m">${m}</div><div class="n">${esc(r.name)}${tierBadge(r.tier)}</div><div class="v tnum ${cls(r.profit)}">${r.profit>0?'+':''}$${fmt(r.profit)}</div></div>`:'<div></div>';
   $('#topBody').innerHTML=`<div class="podium">${p(rows[1],'🥈','')}${p(rows[0],'🥇','p1')}${p(rows[2],'🥉','')}</div>`+
-    rows.slice(3).map((r,i)=>`<div class="lrow"><div class="r">${i+4}</div><div class="nm">${esc(r.name)}<span>${r.deals?r.deals+' сделок':'&nbsp;'}</span></div>
+    rows.slice(3).map((r,i)=>`<div class="lrow" ${r.uid?`data-pid="${r.uid}"`:''}><div class="r">${i+4}</div><div class="nm">${esc(r.name)}${tierBadge(r.tier)}<span>${r.handle?'@'+esc(r.handle)+' · ':''}${r.deals?r.deals+' сделок':'&nbsp;'}</span></div>
       <div class="pv tnum ${cls(r.profit)}">${r.profit>0?'+':''}$${fmt(r.profit)}</div></div>`).join('')}
+/* поиск и чужой профиль */
+let sqT;$('#sQ').oninput=()=>{const v=$('#sQ').value.toLowerCase().replace(/[^a-z0-9.]/g,'');clearTimeout(sqT);
+  if(v.length<2){$('#sRes').innerHTML='';return}
+  sqT=setTimeout(async()=>{try{const r=await api('/api/search?q='+encodeURIComponent(v));
+    $('#sRes').innerHTML=r.users.length?r.users.map(u=>`<div class="lrow" data-pid="${u.id}"><span class="ava" style="width:34px;height:34px;background:#2a2a2e">${avaHtml(u.photo,u.nick)}</span>
+      <div class="nm">${esc(u.nick||'—')}${tierBadge(u.tier)}<span>@${esc(u.handle)}${u.tg?' · ✈︎ @'+esc(u.tg):''}</span></div>
+      <div class="pv tnum ${cls(u.stats.month)}">${u.stats.month?(u.stats.month>0?'+':'')+'$'+fmt(u.stats.month,0):''}</div></div>`).join('')
+      :'<div class="empty" style="padding:16px">никого с таким юзом</div>'}catch(e){}},300)};
+document.addEventListener('click',e=>{const r=e.target.closest('[data-pid]');if(r)openProfile(r.dataset.pid)});
+async function openProfile(id){haptic();
+  try{const p=await api('/api/user?id='+id);const s=p.stats||{};
+    openSheet(`<div class="pv-head"><div class="bn bn-${esc(p.banner||'onyx')}"></div></div>
+      <div class="pv-row"><div class="av">${avaHtml(p.photo,p.nick)}</div><div style="min-width:0;padding-bottom:4px">
+        <b>${esc(p.nick||'—')}${tierBadge(p.tier)}${p.tier?`<span class="tierlbl ${p.tier}">${TIER_N[p.tier]}</span>`:''}</b>
+        <span>${p.handle?'@'+esc(p.handle):''}</span>
+        ${p.tg?`<div class="tgline">${TG_ICO}@${esc(p.tg)}</div>`:''}</div></div>
+      <div class="tiles" style="grid-template-columns:repeat(3,1fr);margin-top:14px">
+        <div class="tile"><div class="l">Профит мес.</div><div class="v tnum ${cls(s.month)}">${s.month>0?'+':''}$${fmt(s.month||0,0)}</div></div>
+        <div class="tile"><div class="l">Место</div><div class="v tnum">${s.rank?'#'+s.rank:'—'}</div></div>
+        <div class="tile"><div class="l">Сделок</div><div class="v tnum">${fmt(s.deals||0,0)}</div></div></div>
+      ${p.tg?`<button class="act tgb wide" id="pvTg">${TG_ICO}Написать в Telegram</button>`
+            :`<button class="act wide" style="background:var(--pill);color:var(--mute)" disabled>нет публичного юза в Telegram</button>`}`,()=>{
+      const b=$('#pvTg');if(b)b.onclick=()=>{haptic('medium');const u='https://t.me/'+p.tg;tg?.openTelegramLink?tg.openTelegramLink(u):window.open(u,'_blank')}})
+  }catch(e){toast(e.message)}}
+
 $('#topPer').onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();S.top=b.dataset.v;
   [...$('#topPer').children].forEach(x=>x.className=x===b?'on g':'');loadTop()};
 
@@ -707,7 +776,7 @@ function renderAdmin(d){ADM=d;const s=d.stats;
     <div class="tile"><div class="l">Активных 24ч</div><div class="v tnum up">${s.active}</div></div>
     <div class="tile"><div class="l">Заявки</div><div class="v tnum">${s.pending}</div></div>
     <div class="tile"><div class="l">В бане</div><div class="v tnum down">${s.banned}</div></div>`;
-  $('#aMode').classList.toggle('on',d.mode==='open');$('#aModeTxt').textContent=d.mode==='open'?'🔓 Доступ открыт для всех':'🔒 Доступ только по заявке';
+  [...$('#aMode').children].forEach(x=>x.className=x.dataset.v===d.mode?'on':'');
   renderUsers()}
 function renderUsers(){const qv=$('#uSearch').value.toLowerCase().replace('@','');
   const ago=t=>{if(!t)return'—';const m=Math.round((Date.now()/1000-t)/60);return m<1?'сейчас':m<60?m+' мин':m<1440?Math.round(m/60)+' ч':Math.round(m/1440)+' дн'};
@@ -715,16 +784,29 @@ function renderUsers(){const qv=$('#uSearch').value.toLowerCase().replace('@',''
     const st=u.admin?'<span class="tag g">админ</span>':u.banned?'<span class="tag r">бан</span>':(u.requested&&!u.approved&&ADM.mode==='closed')?'<span class="tag">заявка</span>':'';
     const b=(a,t,c)=>`<button class="mini ${c}" data-uid="${u.chat_id}" data-act="${a}">${t}</button>`;
     return `<div class="urow"><div class="top"><span class="ava" style="background:${AVA_C[u.chat_id%4]}">${esc((u.name||'?')[0])}</span>
-      <div class="nm"><b>${esc(u.name||'—')} ${st}</b><span>${u.username?'@'+esc(u.username)+' · ':''}id ${u.chat_id} · ${u.fiat||''} · был ${ago(u.last_seen)}</span></div>
+      <div class="nm"><b>${esc(u.nick||u.name||'—')}${tierBadge(u.tier)} ${st}</b><span>${u.handle?'@'+esc(u.handle)+' · ':''}${u.username?'✈︎ @'+esc(u.username)+' · ':''}id ${u.chat_id} · ${u.fiat||''} · был ${ago(u.last_seen)}</span></div>
       <div class="pv tnum ${cls(u.profit_month)}" style="font-weight:800">${u.profit_month?(u.profit_month>0?'+':'')+'$'+fmt(u.profit_month,0):''}</div></div>
+      <div class="ubtns">${['standard','mentor','elite'].map(t=>`<button class="mini ${u.tier===t?'g':''}" data-uid="${u.chat_id}" data-tier="${t}" ${u.admin?'disabled':''}>${tierBadge(t)} ${t}</button>`).join('')}
+        ${u.tier&&!u.admin?`<button class="mini r" data-uid="${u.chat_id}" data-tier="">снять</button>`:''}
+        <button class="mini" data-uid="${u.chat_id}" data-stats='${esc(JSON.stringify({m:u.ov_month,r:u.ov_rank,d:u.ov_deals}))}'>📊 стата</button></div>
       <div class="ubtns"><span class="tag">сделок ${u.trades}</span><span class="tag">алертов ${u.alerts}</span>
       ${u.admin?'':(u.banned?b('unban','Разбанить','g'):b('ban','Забанить','r'))+
         (ADM.mode==='closed'&&!u.approved&&!u.banned?b('approve','Принять','g'):'')+
         (u.hidden?b('unhide','Показать в топе',''):b('hide','Скрыть из топа',''))}</div></div>`}).join('')||'<div class="empty">Никого</div>'}
 $('#uSearch').oninput=renderUsers;
+$('#uList').addEventListener('click',async e=>{const t=e.target.closest('[data-tier]'),st=e.target.closest('[data-stats]');
+  if(t){haptic('medium');try{renderAdmin(await api('/api/admin/user',{method:'POST',body:JSON.stringify({id:+t.dataset.uid,action:'tier',tier:t.dataset.tier})}));toast(t.dataset.tier?'Тариф выдан ✓':'Тариф снят')}catch(e){toast(e.message)}}
+  if(st){const v=JSON.parse(st.dataset.stats),uid=+st.dataset.uid;
+    openSheet(`<h2>Статистика в профиле</h2><div class="lbl">Пустое поле — считать автоматически</div>
+      <div class="tiles"><div class="inp tile big" style="padding:10px 14px"><label>Профит за месяц, $</label><input id="oM" inputmode="decimal" value="${v.m??''}"></div>
+      <div class="inp"><label>Место в топе</label><input id="oR" inputmode="numeric" value="${v.r??''}"></div>
+      <div class="inp"><label>Сделок</label><input id="oD" inputmode="numeric" value="${v.d??''}"></div></div>
+      <button class="act w wide" id="oSave">Сохранить</button>`,()=>{$('#oSave').onclick=async()=>{
+        try{renderAdmin(await api('/api/admin/user',{method:'POST',body:JSON.stringify({id:uid,action:'stats',month:$('#oM').value.replace(/\s/g,'').replace(',','.'),rank:$('#oR').value,deals:$('#oD').value.replace(/\s/g,'')})}));closeSheet();haptic('ok');toast('Статистика сохранена ✓')}catch(e){toast(e.message)}}})}});
 $('#uList').onclick=async e=>{const b=e.target.closest('[data-act]');if(!b)return;haptic('medium');
   try{renderAdmin(await api('/api/admin/user',{method:'POST',body:JSON.stringify({id:+b.dataset.uid,action:b.dataset.act})}));toast('Готово ✓')}catch(e){toast(e.message)}};
-$('#aMode').onclick=async()=>{haptic('medium');try{renderAdmin(await api('/api/admin/mode',{method:'POST',body:JSON.stringify({mode:ADM.mode==='open'?'closed':'open'})}))}catch(e){toast(e.message)}};
+$('#aMode').onclick=async e=>{const b=e.target.closest('button');if(!b)return;haptic('medium');
+  try{renderAdmin(await api('/api/admin/mode',{method:'POST',body:JSON.stringify({mode:b.dataset.v})}));toast('Режим доступа изменён ✓')}catch(e){toast(e.message)}};
 $('#aSend').onclick=async()=>{const t=$('#aText').value.trim();if(!t)return toast('Введи текст');
   if(tg?.showConfirm){const ok=await new Promise(r=>tg.showConfirm('Отправить всем участникам?',r));if(!ok)return}
   try{const r=await api('/api/admin/broadcast',{method:'POST',body:JSON.stringify({text:t})});$('#aText').value='';haptic('ok');toast('Отправлено: '+r.sent)}catch(e){toast(e.message)}};
@@ -746,12 +828,14 @@ function avaHtml(photo,name){return photo?`<img src="${esc(photo)}" alt="">`:esc
 async function loadProfile(){try{renderProfile(await api('/api/profile'))}catch(e){toast(e.message)}}
 function renderProfile(p){S.pf=p;const tu=tg?.initDataUnsafe?.user||{};const photo=p.photo||tu.photo_url||'';
   $('#pfBanner').className='bn bn-'+(p.banner||'onyx');
-  $('#pfAva').innerHTML=avaHtml(photo,p.nick);$('#pfNick').textContent=p.nick||tu.first_name||'Трейдер';
+  $('#pfAva').innerHTML=avaHtml(photo,p.nick);
+  $('#pfNick').innerHTML=`<span class="nk">${esc(p.nick||tu.first_name||'Трейдер')}</span>`+tierBadge(p.tier)+(p.tier?`<span class="tierlbl ${p.tier}">${TIER_N[p.tier]}</span>`:'');
   $('#pfHandle').textContent=p.handle?'@'+p.handle:'юз не задан';
+  const tgu=p.tg||tu.username||'';$('#pfTg').innerHTML=tgu?TG_ICO+'@'+esc(tgu):'';
   const s=p.stats||{};
   $('#pfStats').innerHTML=`<div class="tile"><div class="l">Профит за месяц</div><div class="v tnum ${cls(s.month)}">${s.month>0?'+':''}$${fmt(s.month||0)}</div></div>
     <div class="tile"><div class="l">Место в топе</div><div class="v tnum">${s.rank?'#'+s.rank:'—'}</div></div>
-    <div class="tile"><div class="l">Сделок</div><div class="v tnum">${s.deals||0}</div></div>
+    <div class="tile"><div class="l">Сделок</div><div class="v tnum">${fmt(s.deals||0,0)}</div></div>
     <div class="tile"><div class="l">Алертов</div><div class="v tnum">${s.alerts||0}</div></div>`}
 $('#pfEdit').onclick=()=>{const p=S.pf||{};let banner=p.banner||'onyx';
   const draw=()=>openSheet(`<h2>Профиль</h2>
@@ -767,12 +851,12 @@ $('#pfEdit').onclick=()=>{const p=S.pf||{};let banner=p.banner||'onyx';
     let t;const hi=$('#eHandle'),hint=$('#eHint');
     hi.oninput=()=>{hi.value=hi.value.toLowerCase().replace(/[^a-z0-9.]/g,'');clearTimeout(t);
       const v=hi.value;if(!v){hint.textContent='';return}
-      if(v.length<4){hint.className='hint down';hint.textContent='минимум 4 символа';return}
+      if(v.length<4&&v!=='bbc'){hint.className='hint down';hint.textContent='минимум 4 символа';return}
       if(v===S.pf?.handle){hint.className='hint up';hint.textContent='✓ это твой юз';return}
       hint.className='hint';hint.textContent='проверяю…';
       t=setTimeout(async()=>{try{const r=await api('/api/handle?h='+encodeURIComponent(v));hint.className='hint '+(r.ok?'up':'down');hint.textContent=(r.ok?'✓ ':'✕ ')+r.msg}catch(e){hint.textContent=''}},350)};
     $('#eSave').onclick=async()=>{const h=hi.value;
-      if(h&&!/^[a-z0-9.]{4,20}$/.test(h)){hint.className='hint down';hint.textContent='✕ минимум 4 символа: a-z, 0-9 и точка';return}
+      if(h&&h!=='bbc'&&!/^[a-z0-9.]{4,20}$/.test(h)){hint.className='hint down';hint.textContent='✕ минимум 4 символа: a-z, 0-9 и точка';return}
       try{renderProfile(await api('/api/profile',{method:'POST',body:JSON.stringify({nick:$('#eNick').value,handle:h,banner})}));
         closeSheet();haptic('ok');toast('Профиль сохранён ✓')}
       catch(e){hint.className='hint down';hint.textContent='✕ '+e.message;haptic('heavy')}}})
