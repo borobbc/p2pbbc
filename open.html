@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<title>BBC P2P RADAR</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#000;color:#fff;font-family:-apple-system,Inter,system-ui,sans-serif}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+  .lg{width:72px;height:72px;border-radius:20px;overflow:hidden;border:1px solid #2a2a2e}
+  .lg img{width:100%;height:100%;object-fit:cover}
+  .ex{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-size:22px;font-weight:800}
+  .ex i{width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:900;color:#000}
+  p{color:#8e8e93;font-size:14px;line-height:1.5;margin:10px 0 26px;max-width:300px}
+  .bar{width:120px;height:3px;border-radius:3px;background:#1c1c1f;overflow:hidden;margin:0 auto 26px}
+  .bar b{display:block;width:40%;height:100%;background:#16c784;border-radius:3px;animation:l 1s ease-in-out infinite}
+  @keyframes l{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
+  a.btn{display:flex;align-items:center;justify-content:center;width:100%;max-width:320px;height:48px;border-radius:999px;
+        font-weight:800;font-size:15px;text-decoration:none;margin-top:10px}
+  .g{background:#16c784;color:#000;box-shadow:0 6px 22px -8px rgba(22,199,132,.8)}
+  .w{background:#1c1c1f;color:#fff;border:1px solid #2a2a2e}
+  small{color:#5c5c61;font-size:12px;margin-top:18px;max-width:300px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="lg"><img src="logo.jpg" alt=""></div>
+<div class="ex" id="ex"></div>
+<p id="txt">открываю приложение биржи…</p>
+<div class="bar" id="bar"><b></b></div>
+<a class="btn g" id="app" href="#">Открыть в приложении</a>
+<a class="btn w" id="web" href="#">Открыть на сайте</a>
+<small>Если приложение не открылось — оно не установлено или телефон не разрешил переход. Открой ордер на сайте.</small>
+<script>
+/* приложения бирж: Android-пакет, iOS-схема */
+const APPS={
+  binance:{name:'Binance',c:'#F0B90B',l:'B',pkg:'com.binance.dev',scheme:'bnc://'},
+  bybit:{name:'Bybit',c:'#F7A600',l:'B',pkg:'com.bybit.app',scheme:'bybitapp://'},
+  okx:{name:'OKX',c:'#fff',l:'O',pkg:'com.okinc.okex.gp',scheme:'okx://'},
+  htx:{name:'HTX',c:'#2A6BF2',l:'H',pkg:'pro.huobi',scheme:''},
+  bitget:{name:'Bitget',c:'#00F0FF',l:'B',pkg:'com.bitget.exchange',scheme:'bitget://'},
+  mexc:{name:'MEXC',c:'#1972E2',l:'M',pkg:'com.mexcpro.client',scheme:'mexc://'}
+};
+const q=new URLSearchParams(location.search);
+const ex=APPS[q.get('ex')]||{name:'биржа',c:'#fff',l:'?',pkg:'',scheme:''};
+const web=q.get('u')||'https://p2p.binance.com';
+const ua=navigator.userAgent, android=/Android/i.test(ua), ios=/iPhone|iPad|iPod/i.test(ua);
+document.getElementById('ex').innerHTML=`<i style="background:${ex.c}">${ex.l}</i>${ex.name}`;
+const nick=q.get('n')||'',price=q.get('p')||'';
+if(nick)document.getElementById('txt').textContent=`продавец ${nick}${price?' · '+price:''} — открываю приложение…`;
+document.getElementById('web').href=web;
+
+let appUrl=web;
+if(android&&ex.pkg){
+  const u=new URL(web);
+  appUrl=`intent://${u.host}${u.pathname}${u.search}#Intent;scheme=https;package=${ex.pkg};S.browser_fallback_url=${encodeURIComponent(web)};end`;
+}else if(ios&&ex.scheme){
+  appUrl=ex.scheme;
+}
+document.getElementById('app').href=appUrl;
+
+// пробуем открыть приложение сразу; если страница осталась видна — показываем кнопки
+let left=false;document.addEventListener('visibilitychange',()=>{if(document.hidden)left=true});
+setTimeout(()=>{location.href=appUrl},150);
+setTimeout(()=>{if(!left){document.getElementById('bar').style.display='none';
+  document.getElementById('txt').textContent=ios?`Нажми «Открыть в приложении» и найди в P2P продавца ${nick||'по нику'}${price?' по курсу '+price:''}.`:'Нажми кнопку ниже, если приложение не открылось.'}},2200);
+</script>
+</body>
+</html>
