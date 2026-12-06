@@ -293,6 +293,16 @@
   .act.tgb{background:#fff;color:#000;display:flex;align-items:center;justify-content:center;gap:8px}
   .act.tgb svg{width:18px;height:18px}
 
+  /* ═══ живые обновления ═══ */
+  .ad.still{animation:none}
+  .ad.nw{animation:newin 2.4s ease both}
+  @keyframes newin{0%{opacity:0;transform:translateY(-8px);background:rgba(22,199,132,.16)}12%{opacity:1;transform:none}100%{background:transparent}}
+  .ad.nw.r{animation-name:newinr}
+  @keyframes newinr{0%{opacity:0;transform:translateY(-8px);background:rgba(255,59,92,.16)}12%{opacity:1;transform:none}100%{background:transparent}}
+  .newtag{font-size:10px;font-weight:900;letter-spacing:.06em;padding:2px 7px;border-radius:6px;background:var(--up);color:#000;animation:blink 1.2s ease 2}
+  .newtag.r{background:var(--down);color:#fff}
+  @keyframes blink{50%{opacity:.35}}
+
   /* ═══ калькулятор ═══ */
   .cx{margin:6px 12px 0;position:relative}
   .cxb{background:var(--onyx);border:1px solid var(--line);border-radius:18px;padding:12px 14px}
@@ -506,7 +516,7 @@
 <div id="gate"><div class="lg"><img src="logo.jpg" alt=""></div><div class="bar2"><i></i></div><div class="wm">BBC P2P RADAR</div></div>
 
 <script>
-const REFRESH_MS=15000;
+const REFRESH_MS=4000, SLOW_MS=15000;
 const EX={binance:{name:'Binance',c:'#F0B90B',l:'B'},bybit:{name:'Bybit',c:'#F7A600',l:'B'},okx:{name:'OKX',c:'#fff',l:'O'},
           htx:{name:'HTX',c:'#2A6BF2',l:'H'},bitget:{name:'Bitget',c:'#00F0FF',l:'B'},mexc:{name:'MEXC',c:'#1972E2',l:'M'}};
 const FIATS={UAH:['₴','🇺🇦'],RUB:['₽','🇷🇺'],USD:['$','🇺🇸'],EUR:['€','🇪🇺'],KZT:['₸','🇰🇿'],TRY:['₺','🇹🇷'],GEL:['₾','🇬🇪'],PLN:['zł','🇵🇱'],AZN:['₼','🇦🇿'],UZS:['сум','🇺🇿'],BYN:['Br','🇧🇾']};
@@ -589,7 +599,7 @@ function renderMarket(m){ if(!m)return;
 /* вкладки бирж */
 function renderExTabs(){ $('#exTabs').innerHTML=[['','P2P'],...Object.entries(EX).map(([k,v])=>[k,v.name])]
   .map(([k,n])=>`<button data-ex="${k}" class="${S.ex===k?'on':''}">${n}</button>`).join('') }
-$('#exTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();S.ex=b.dataset.ex;renderExTabs();refresh(true)};
+$('#exTabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();S.ex=b.dataset.ex;renderExTabs();S.prevReady=false;S.lastTop=null;refresh(true)};
 
 /* фильтры */
 function renderFilterLabels(){
@@ -604,12 +614,12 @@ $('#ddAmount').onclick=()=>openSheet(`<h2>Сумма</h2><div class="lbl">Пок
   <div style="height:10px"></div>${chipsHtml([[1000,'1 000'],[5000,'5 000'],[10000,'10 000'],[25000,'25 000'],[50000,'50 000']],v=>+v===+S.amount)}
   <button class="act w wide" id="sOk">Применить</button>`,()=>{
   $('#sheetBody .chips').onclick=e=>{const c=e.target.closest('.chip');if(c)$('#sAmt').value=c.dataset.v};
-  $('#sOk').onclick=()=>{S.amount=String(pn($('#sAmt').value)||'');save('amount',S.amount);closeSheet();renderFilterLabels();refresh(true)}});
+  $('#sOk').onclick=()=>{S.amount=String(pn($('#sAmt').value)||'');save('amount',S.amount);closeSheet();renderFilterLabels();S.prevReady=false;S.lastTop=null;refresh(true)}});
 $('#ddBanks').onclick=()=>{const draw=()=>openSheet(`<h2>Способы оплаты</h2>
   ${chipsHtml([['','Все'],...BANKS],v=>v?S.banks.includes(v):!S.banks.length)}<button class="act w wide" id="sOk">Применить</button>`,()=>{
   $('#sheetBody .chips').onclick=e=>{const c=e.target.closest('.chip');if(!c)return;const v=c.dataset.v;
     S.banks=!v?[]:S.banks.includes(v)?S.banks.filter(x=>x!==v):[...S.banks,v];draw()};
-  $('#sOk').onclick=()=>{save('banks',S.banks);closeSheet();renderFilterLabels();refresh(true)}});draw()};
+  $('#sOk').onclick=()=>{save('banks',S.banks);closeSheet();renderFilterLabels();S.prevReady=false;S.lastTop=null;refresh(true)}});draw()};
 $('#ddFilter').onclick=()=>{const draw=()=>openSheet(`<h2>Фильтры продавцов</h2>
   <div class="lbl">Минимум ордеров</div>${chipsHtml([[0,'Любые'],[20,'20+'],[50,'50+'],[100,'100+'],[300,'300+']],v=>+v===S.minOrders)}
   <div class="lbl">Минимум успешных</div>${chipsHtml([[0,'Любой'],[90,'90%+'],[95,'95%+'],[98,'98%+']],v=>+v===S.minRate)}
@@ -619,20 +629,21 @@ $('#ddFilter').onclick=()=>{const draw=()=>openSheet(`<h2>Фильтры про�
   c1.onclick=e=>{const c=e.target.closest('.chip');if(c){S.minOrders=+c.dataset.v;draw()}};
   c2.onclick=e=>{const c=e.target.closest('.chip');if(c){S.minRate=+c.dataset.v;draw()}};
   $('#sMer').onclick=()=>{S.merchantOnly=!S.merchantOnly;draw()};
-  $('#sOk').onclick=()=>{['minOrders','minRate','merchantOnly'].forEach(k=>save(k,S[k]));closeSheet();renderFilterLabels();refresh(true)}});draw()};
+  $('#sOk').onclick=()=>{['minOrders','minRate','merchantOnly'].forEach(k=>save(k,S[k]));closeSheet();renderFilterLabels();S.prevReady=false;S.lastTop=null;refresh(true)}});draw()};
 
 /* ордера */
 const VERIF=`<svg class="verif" viewBox="0 0 24 24"><path fill="#9ca3af" d="M12 1l2.6 2.1 3.3-.3.9 3.2 2.9 1.6-1.1 3.1 1.1 3.1-2.9 1.6-.9 3.2-3.3-.3L12 23l-2.6-2.1-3.3.3-.9-3.2-2.9-1.6 1.1-3.1-1.1-3.1 2.9-1.6.9-3.2 3.3.3z"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#000" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>`;
 function adHtml(a,i){
   const e=EX[a.ex]||{name:a.ex,c:'#fff',l:'?'},ch=(a.nick||'?').trim()[0]?.toUpperCase()||'?',buy=S.side==='buy';
   const key=a.ex+a.id,old=S.prev[key];S.next[key]=a.price;
+  const isNew=S.prevReady&&old===undefined, rowCls=S.prevReady?(isNew?'nw'+(buy?'':' r'):'still'):'';
   const fl=old&&old!==a.price?(a.price>old?'flash-up':'flash-down'):'';
   const d=old&&old!==a.price?`<span class="d ${a.price>old?'up':'down'}">${a.price>old?'▲':'▼'} ${fmt(Math.abs(a.price-old))}</span>`:'';
   const usdt=S.amount&&buy?` · ≈ ${fmtQ(S.amount/a.price)} USDT`:'';
-  return `<div class="ad" style="animation-delay:${Math.min(i,10)*25}ms">
+  return `<div class="ad ${rowCls}" style="${S.prevReady?'':`animation-delay:${Math.min(i,10)*25}ms`}">
     <div class="h"><span class="ava" style="background:${AVA_C[i%4]}">${esc(ch)}</span><span class="nick">${esc(a.nick)}</span>${a.merchant?VERIF:''}
       <span class="stat tnum">${Math.round(a.orders)} Ордера (${Math.round(a.rate)}%)</span></div>
-    <div class="sub"><span class="exb"><i style="background:${e.c}">${e.l}</i>${e.name}</span>${i===0?`<span class="best ${buy?'g':'r'}">⚡ Лучший курс</span>`:''}</div>
+    <div class="sub"><span class="exb"><i style="background:${e.c}">${e.l}</i>${e.name}</span>${i===0?`<span class="best ${buy?'g':'r'}">⚡ Лучший курс</span>`:''}${isNew?`<span class="newtag ${buy?'':'r'}">NEW</span>`:''}</div>
     <div class="price tnum ${fl}"><small>${SY}</small>${fmt(a.price)}${d}</div>
     <div class="body"><div class="info">
       <div class="kv">Лимиты<b class="tnum">${fmt(a.min,0)} - ${fmt(a.max,0)} ${SY}</b></div>
@@ -646,18 +657,31 @@ function renderList(d){
   if(ads.length){const b=ads[0],m=d.market||{};
     const t=`${S.side==='buy'?'🟢 лучший курс покупки':'🔴 лучший курс продажи'} ${fmt(b.price)} ${SY} на ${EX[b.ex]?.name} · ${d.total} ордеров · ${on}/${st.length||6} бирж онлайн · 1ч: ${chgTxt(m.chg?.[S.side+'1h'])} · 24ч: ${chgTxt(m.chg?.[S.side+'24h'])}`;
     $('#tick').textContent=t+'        '+t+'        '}
+  // новый лучший курс — уведомляем
+  const top=ads[0];
+  if(top&&S.prevReady&&S.lastTop&&S.lastTop.side===S.side&&(S.side==='buy'?top.price<S.lastTop.price:top.price>S.lastTop.price)){
+    toast(`⚡ новый лучший курс ${fmt(top.price)} ${SY} · ${EX[top.ex]?.name}`);haptic('ok')}
+  S.lastTop=top?{price:top.price,side:S.side}:null;
   S.next={};
   $('#list').innerHTML=ads.length?ads.slice(0,60).map(adHtml).join(''):`<div class="empty">Нет ордеров под фильтры<br><small>убери фильтры или выбери все банки</small></div>`;
-  S.prev=S.next;
+  S.prev=S.next;S.prevReady=true;
 }
 
 /* арбитраж */
 function renderArb(d){
-  const amt=pn($('#arbAmount').value),fee=pn($('#arbFee').value);
-  $('#arbList').innerHTML=(d.pairs||[]).map((p,i)=>{
+  const amt=pn($('#arbAmount').value),fee=pn($('#arbFee').value),pairs=d.pairs||[];
+  if(pairs.length){const ask=pairs.reduce((m,p)=>p.ask.price<m.ask.price?p:m,pairs[0]).ask,bid=pairs.reduce((m,p)=>p.bid.price>m.bid.price?p:m,pairs[0]).bid;
+    S.best={buy:ask.price,buy_ex:ask.ex,sell:bid.price,sell_ex:bid.ex};renderMarket(d.market||S.market||{chg:{}})}
+  const prev=S.arbPrev||{},next={},ready=window.__arbReady&&S.arbPrev;
+  const top=pairs[0];
+  if(ready&&top&&top.spread>0&&S.arbTop!=null&&top.spread>S.arbTop+0.05){
+    toast(`⚡ новая связка +${fmt(top.bid.price-top.ask.price)} ${SY} · ${EX[top.from]?.name} → ${EX[top.to]?.name}`);haptic('ok')}
+  S.arbTop=top?top.spread:null;
+  $('#arbList').innerHTML=pairs.map((p,i)=>{
     const f=p.from===p.to?0:fee,profit=(amt/p.ask.price-f)*p.bid.price-amt;
-    return `<div class="ad" style="animation-delay:${i*25}ms">
-      <div class="h"><span class="sp tnum ${cls(p.spread)}">${p.spread>0?'▲ +':'▼ '}${fmt(p.diff??(p.bid.price-p.ask.price))} ${SY} · ${p.spread>0?'+':''}${fmt(p.spread)}%</span>
+    const key=p.from+'>'+p.to+':'+p.ask.id+':'+p.bid.id;next[key]=1;const isNew=ready&&!prev[key];
+    return `<div class="ad ${ready?(isNew?'nw'+(p.spread>0?'':' r'):'still'):''}" style="${ready?'':`animation-delay:${i*25}ms`}">
+      <div class="h"><span class="sp tnum ${cls(p.spread)}">${p.spread>0?'▲ +':'▼ '}${fmt(p.diff??(p.bid.price-p.ask.price))} ${SY} · ${p.spread>0?'+':''}${fmt(p.spread)}%</span>${isNew?'<span class="newtag" style="margin-left:6px">NEW</span>':''}
         <span class="stat">${p.from===p.to?'внутри биржи':'перевод '+fee+' USDT'}</span></div>
       <div class="pair">
         <div class="leg"><div class="l up">Купить · ${EX[p.from]?.name}</div><div class="p tnum">${SY}${fmt(p.ask.price)}</div><div class="s">${esc(p.ask.nick)} · ${Math.round(p.ask.orders)}</div></div>
@@ -667,6 +691,7 @@ function renderArb(d){
       <div class="kv" style="margin-top:12px">Профит с ${fmt(amt,0)} ${SY}<b class="tnum ${cls(profit)}">${profit>0?'+':''}${fmt(profit,0)} ${SY}</b></div>
       <div class="two"><button class="act g" data-url="${esc(p.ask.url)}" data-ex="${p.ask.ex}" data-nick="${esc(p.ask.nick)}" data-price="${p.ask.price}">Купить</button><button class="act r" data-url="${esc(p.bid.url)}" data-ex="${p.bid.ex}" data-nick="${esc(p.bid.nick)}" data-price="${p.bid.price}">Продать</button></div>
     </div>`}).join('')||'<div class="empty">Нет данных</div>';
+  S.arbPrev=next;
 }
 
 /* трейдер */
@@ -745,14 +770,34 @@ $('#alertList').onclick=async e=>{const b=e.target.closest('[data-aid]');if(!b)r
 
 /* обновление */
 let busy=false;
-async function refresh(force){ if(busy)return;busy=true;
+/* живой поток: сервер сам присылает ордера, как только они изменились */
+let ES=null;S.sseAt=0;
+function liveConnect(){
+  if(ES){ES.close();ES=null}
+  if(DEMO||!API||!window.EventSource||!['p2p','calc','arb'].includes(S.tab))return;
+  const kind=S.tab==='arb'?'arb':'orders';
+  const params=S.tab==='calc'?qs({side:S.cx.dir,amount:'',exchanges:''}):qs();
+  params.set('kind',kind);params.set('init',tg?.initData||'');
+  const tab=S.tab;
+  ES=new EventSource(API+'/api/stream?'+params.toString());
+  ES.onmessage=ev=>{if(S.tab!==tab)return;S.sseAt=Date.now();$('#live').classList.remove('off');
+    let d;try{d=JSON.parse(ev.data)}catch(e){return}
+    if(tab==='p2p')renderList(d);
+    else if(tab==='arb'){window.__arb=d;renderArb(d);window.__arbReady=true}
+    else if(tab==='calc'){S.cx.ads=d.ads||[];S.cx.at=Date.now();calcRender()}};
+  ES.onerror=()=>{S.sseAt=0}}
+const sseLive=()=>Date.now()-S.sseAt<20000;
+
+async function refresh(force){ if(force)setTimeout(liveConnect,50); if(busy)return;busy=true;
   try{ if(S.tab==='p2p'){if(force)$('#list').innerHTML='<div class="skel"></div>'.repeat(3);renderList(await api('/api/orders?'+qs()))}
-       if(S.tab==='arb'){if(force)$('#arbList').innerHTML='<div class="skel"></div>'.repeat(2);renderArb(window.__arb=await api('/api/arb?'+qs()))}
+       if(S.tab==='arb'){if(force){window.__arbReady=false;S.arbPrev=null;S.arbTop=null;$('#arbList').innerHTML='<div class="skel"></div>'.repeat(2)}renderArb(window.__arb=await api('/api/arb?'+qs()));window.__arbReady=true}
        if(S.tab==='trader')await loadTrader();
        if(S.tab==='calc')await loadCalc(force);
        $('#live').classList.remove('off') }
   catch(e){$('#live').classList.add('off');toast(e.message)} busy=false }
-setInterval(()=>{if(['p2p','calc','arb','trader'].includes(S.tab)&&!document.hidden)refresh()},REFRESH_MS);
+setInterval(()=>{if(['p2p','calc','arb'].includes(S.tab)&&!document.hidden&&!sseLive())refresh()},REFRESH_MS);
+setInterval(()=>{if(S.tab==='trader'&&!document.hidden)refresh()},SLOW_MS);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&['p2p','calc','arb'].includes(S.tab)){refresh();if(!sseLive())liveConnect()}});
 
 /* события */
 /* открыть ордер: в приложении биржи (через open.html) или на сайте */
@@ -763,15 +808,15 @@ function openAd(url,ex,nick,price){
   tg?.openLink?tg.openLink(u,{try_instant_view:false}):window.open(u,'_blank')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-url]');if(!b)return;haptic('medium');
   openAd(b.dataset.url,b.dataset.ex,b.dataset.nick,+b.dataset.price||0)});
-$('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();S.side=b.dataset.v;S.prev={};
-  [...$('#side').children].forEach(x=>x.className=x===b?'on '+(S.side==='buy'?'g':'r'):'');refresh(true)};
+$('#side').onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();S.side=b.dataset.v;S.prev={};S.prevReady=false;S.lastTop=null;
+  [...$('#side').children].forEach(x=>x.className=x===b?'on '+(S.side==='buy'?'g':'r'):'');S.prevReady=false;S.lastTop=null;refresh(true)};
 $('#arbAmount').oninput=$('#arbFee').oninput=()=>window.__arb&&renderArb(window.__arb);
 const TITLES={calc:'Обмен',arb:'Арбитраж',trader:'P2P Трейдер',top:'Топ',profile:'Профиль',admin:'Админка'};
-function go(tab){if(tab==='alerts')tab='profile';S.tab=tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
+function go(tab){if(tab==='alerts')tab='profile';S.tab=tab;if(!['p2p','calc','arb'].includes(tab)&&ES){ES.close();ES=null}document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===tab));
   ['p2p','calc','arb','trader','top','profile','admin'].forEach(k=>$('#tab-'+k).hidden=k!==tab);
   $('#mkt').hidden=['admin','top','profile','calc'].includes(tab);document.querySelector('.ticker').hidden=['admin','top','profile','calc'].includes(tab);
   $('#exTabs').hidden=tab!=='p2p';$('#ttl').hidden=tab==='p2p';$('#ttl').textContent=TITLES[tab]||'';
-  tab==='profile'?(alertUI(),loadProfile(),loadAlerts()):tab==='top'?loadTop():tab==='admin'?loadAdmin():refresh(true)}
+  tab==='profile'?(alertUI(),loadProfile(),loadAlerts()):tab==='top'?loadTop():tab==='admin'?loadAdmin():S.prevReady=false;S.lastTop=null;refresh(true)}
 document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;haptic();go(b.dataset.tab)};
 
 /* демо: открой index.html?demo */
@@ -789,9 +834,10 @@ function demo(p,o={}){
   if(p.startsWith('/api/market'))return market;
   if(p.startsWith('/api/arb')){const b=mk('buy'),sl=mk('sell'),bb={},bs={};b.forEach(a=>bb[a.ex]??=a);sl.forEach(a=>bs[a.ex]??={...a,price:+(a.price+1.2).toFixed(2)});
     const pr=[];for(const x in bb)for(const y in bs)pr.push({from:x,to:y,ask:bb[x],bid:bs[y],spread:(bs[y].price-bb[x].price)/bb[x].price*100});
-    return{pairs:pr.sort((a,b)=>b.spread-a.spread).slice(0,8)}}
+    return{pairs:pr.sort((a,b)=>b.spread-a.spread).slice(0,8),market}}
   if(p.startsWith('/api/trades'))return{stats:{today:1240,realized:8650,turnover:184000,deals:9,position:312.5,avg:46.92},
     trades:[{id:3,side:'sell',qty:500,price:47.6,ex:'Bybit',ts:Date.now()/1000-600,pnl:340},{id:2,side:'buy',qty:500,price:46.92,ex:'Binance',ts:Date.now()/1000-3600,pnl:null},{id:1,side:'sell',qty:200,price:46.7,ex:'OKX',ts:Date.now()/1000-7200,pnl:-48}]};
+  if(p.startsWith('/api/coins'))return{coins:[['USDT',1],['BTC',97250],['ETH',3620],['TON',5.31],['SOL',224.6],['BNB',712],['USDC',1],['XRP',2.31],['DOGE',0.41],['TRX',0.29],['NOT',0.0074],['LTC',128],['ADA',1.08],['SUI',4.6],['PEPE',0.0000211]].map(([sym,px])=>({sym,px}))};
   if(p.startsWith('/api/me')){if(URLP.has('deny')){showDenied({code:'unpaid',course:'bbccoursebot'});const e=new Error('no');e.code='unpaid';throw e}return{id:1,fiat:S.fiat,admin:true,tier:'elite'}}
   if(p.startsWith('/api/search'))return{users:[{id:2,nick:'Саша',handle:'sasha.p2p',tg:'sasha_trade',tier:'mentor',photo:'',stats:{month:640}},{id:3,nick:'Sam',handle:'sam.usdt',tg:'',tier:'standard',photo:'',stats:{month:120}}]};
   if(p.startsWith('/api/user'))return{id:2,nick:'Саша',handle:'sasha.p2p',tg:'sasha_trade',tier:'mentor',banner:'emerald',photo:'',stats:{month:640,rank:2,deals:312}};
@@ -812,12 +858,12 @@ function demo(p,o={}){
 function applyFiat(f){S.fiat=FIATS[f]?f:'UAH';save('fiat',S.fiat);SY=FIATS[S.fiat][0];BANKS=BANKS_BY[S.fiat]||[];
   S.banks=S.banks.filter(b=>BANKS.some(x=>x[0]===b));save('banks',S.banks);
   $('#fiatBtn').textContent=`${FIATS[S.fiat][1]} ${S.fiat} ▾`;document.querySelectorAll('.sy').forEach(e=>e.textContent=SY);
-  $('#mBuy').dataset.v='';$('#mSell').dataset.v='';S.prev={};renderFilterLabels()}
+  $('#mBuy').dataset.v='';$('#mSell').dataset.v='';S.prev={};S.prevReady=false;S.lastTop=null;renderFilterLabels()}
 $('#fiatBtn').onclick=()=>openSheet(`<h2>Валюта</h2><div class="lbl">Курсы, арбитраж, трейдер и алерты переключатся на неё</div>
   ${chipsHtml(Object.entries(FIATS).map(([k,v])=>[k,v[1]+' '+k]),v=>v===S.fiat)}`,()=>{
   $('#sheetBody .chips').onclick=async e=>{const c=e.target.closest('.chip');if(!c)return;haptic();applyFiat(c.dataset.v);closeSheet();
     try{await api('/api/me',{method:'POST',body:JSON.stringify({fiat:S.fiat})})}catch(e){}
-    S.tab==='calc'?loadCalc(true):S.tab==='profile'?alertUI():S.tab==='top'||S.tab==='admin'?0:refresh(true)}});
+    S.tab==='calc'?loadCalc(true):S.tab==='profile'?alertUI():S.tab==='top'||S.tab==='admin'?0:S.prevReady=false;S.lastTop=null;refresh(true)}});
 
 /* топ */
 async function loadTop(){$('#topBody').innerHTML='<div class="skel"></div>';
@@ -911,44 +957,74 @@ $('#lSave').onclick=async()=>{const name=$('#lName').value.trim();if(!name)retur
 $('#admBtn').onclick=()=>{haptic();go('admin')};
 
 /* калькулятор обмена */
-S.cx={dir:load('cxDir','buy'),ads:[],at:0};
-function cxCur(fiat){return fiat?`${FIATS[S.fiat][1]} ${S.fiat} ▾`:'<span class="coin">₮</span>USDT'}
+S.cx={dir:load('cxDir','buy'),ads:[],at:0,coin:load('cxCoin','USDT')};
+S.coins={list:[],at:0};
+const POPULAR=['USDT','BTC','ETH','TON','SOL','BNB','USDC','XRP','DOGE','TRX','NOT','LTC','ADA','AVAX','SUI','LINK','DOT','SHIB','PEPE','ARB','OP','NEAR','APT','ATOM','BCH','ETC','FIL','UNI','WIF','BONK'];
+const COIN_C={USDT:'#26a17b',BTC:'#f7931a',ETH:'#627eea',TON:'#0098ea',SOL:'#9945ff',BNB:'#f3ba2f',USDC:'#2775ca',XRP:'#23292f',DOGE:'#c2a633',TRX:'#ef0027',NOT:'#111',LTC:'#345d9d',ADA:'#0033ad'};
+async function loadCoins(){if(Date.now()-S.coins.at<20000)return;
+  try{const r=await api('/api/coins');S.coins={list:r.coins||[],at:Date.now()};if(S.tab==='calc')calcRender()}catch(e){}}
+const coinPx=c=>c==='USDT'?1:(S.coins.list.find(x=>x.sym===c)?.px||0);
+function coinIco(c){return `<span class="coin" style="background:${COIN_C[c]||'#3a3a40'}">${esc(c==='USDT'?'₮':c[0])}</span>`}
+function fmtC(v){if(!isFinite(v))return'—';const a=Math.abs(v);const st=['USDT','USDC','FDUSD','DAI'].includes(S.cx?.coin);const d=st||a>=1000?2:a>=1?4:a>=0.01?6:8;
+  return Number(v).toLocaleString('ru-RU',{maximumFractionDigits:d})}
+function cxCur(fiat){return fiat?`${FIATS[S.fiat][1]} ${S.fiat} ▾`:`${coinIco(S.cx.coin)}${esc(S.cx.coin)} ▾`}
 function cxLabels(){const buy=S.cx.dir==='buy';
   $('#cxCurIn').innerHTML=cxCur(buy);$('#cxCurOut').innerHTML=cxCur(!buy);
-  const q=buy?[1000,5000,10000,25000,50000]:[50,100,250,500,1000];
-  $('#cxQuick').innerHTML=q.map(v=>`<button class="qv" data-q="${v}">${fmt(v,0)} ${buy?SY:'USDT'}</button>`).join('')}
-async function loadCalc(force){cxLabels();
+  let q;if(buy)q=[1000,5000,10000,25000,50000].map(v=>[v,fmt(v,0)+' '+SY]);
+  else{const px=coinPx(S.cx.coin)||1;q=[50,100,250,500,1000].map(u=>{let v=u/px;const k=Math.pow(10,Math.max(0,3-Math.ceil(Math.log10(v||1))));v=Math.round(v*k)/k;return[v,fmtC(v)+' '+S.cx.coin]})}
+  $('#cxQuick').innerHTML=q.map(([v,l])=>`<button class="qv" data-q="${v}">${l}</button>`).join('')}
+function coinSheet(){
+  const draw=(f='')=>{const fl=f.toUpperCase().trim();
+    const all=S.coins.list.length?S.coins.list:POPULAR.map(s=>({sym:s,px:0}));
+    let list=fl?all.filter(c=>c.sym.includes(fl)).sort((a,b)=>(a.sym.indexOf(fl)-b.sym.indexOf(fl))||(a.sym.length-b.sym.length))
+              :POPULAR.map(s=>all.find(c=>c.sym===s)).filter(Boolean);
+    $('#cList').innerHTML=list.slice(0,60).map(c=>`<div class="lrow" data-coin="${esc(c.sym)}" style="cursor:pointer">
+      <span class="cur" style="background:none;padding:0">${coinIco(c.sym)}</span><div class="nm">${esc(c.sym)}<span>${c.sym==='USDT'?'P2P напрямую':'через USDT · спот'}</span></div>
+      <div class="pv tnum">${c.px?'$'+fmtC(c.px):''}</div></div>`).join('')||'<div class="empty">Не нашёл такую монету</div>'};
+  openSheet(`<h2>Монета</h2><input class="search" id="cSearch" placeholder="поиск: TON, SOL, ETH, BTC…" autocapitalize="characters" autocomplete="off">
+    <div id="cList" style="max-height:55vh;overflow:auto"></div>`,()=>{draw();
+    $('#cSearch').oninput=e=>draw(e.target.value);
+    $('#cList').onclick=e=>{const r=e.target.closest('[data-coin]');if(!r)return;haptic();S.cx.coin=r.dataset.coin;save('cxCoin',S.cx.coin);
+      closeSheet();cxLabels();calcRender()}});
+  loadCoins().then(()=>{if($('#cList'))draw($('#cSearch')?.value||'')})}
+async function loadCalc(force){cxLabels();loadCoins();if(force)setTimeout(liveConnect,50);
   if(force||Date.now()-S.cx.at>12000){
     if(force)$('#cxList').innerHTML='<div class="skel" style="height:60px"></div>'.repeat(3);
     const d=await api('/api/orders?'+qs({side:S.cx.dir,amount:'',exchanges:''}));S.cx.ads=d.ads||[];S.cx.at=Date.now()}
   calcRender()}
-function calcRender(){const buy=S.cx.dir==='buy',amt=pn($('#cxIn').value);
-  $('#cxSubIn').textContent=amt?(buy?`${fmt(amt,0)} ${SY} → USDT`:`${fmtQ(amt)} USDT → ${S.fiat}`):'введи сумму';
+function calcRender(){const buy=S.cx.dir==='buy',amt=pn($('#cxIn').value),coin=S.cx.coin,px=coinPx(coin),viaSpot=coin!=='USDT';
+  const FEE=0.001; // комиссия спота при обмене USDT ↔ монета
+  $('#cxSubIn').textContent=amt?(buy?`${fmt(amt,0)} ${SY} → ${coin}`:`${fmtC(amt)} ${coin} → ${S.fiat}`):'введи сумму';
+  if(viaSpot&&!px){$('#cxOut').textContent='—';$('#cxSubOut').textContent='загружаю курс '+coin+'…';$('#cxList').innerHTML='';return}
   const rows=[];
   for(const a of S.cx.ads){
-    const fiatAmt=buy?amt:amt*a.price, usdt=buy?amt/a.price:amt;
+    let fiatAmt,usdt,get;
+    if(buy){fiatAmt=amt;usdt=amt/a.price;get=viaSpot?usdt/px*(1-FEE):usdt}
+    else{usdt=viaSpot?amt*px*(1-FEE):amt;fiatAmt=usdt*a.price;get=fiatAmt}
     if(!amt||(a.min&&fiatAmt<a.min)||(a.max&&fiatAmt>a.max)||(a.available&&usdt>a.available+1e-9))continue;
-    rows.push({a,get:buy?usdt:fiatAmt})}
+    rows.push({a,get,usdt})}
   rows.sort((x,y)=>y.get-x.get);
-  const best=rows[0];
+  const best=rows[0],unit=buy?coin:SY;
+  const show=v=>buy?fmtC(v)+' '+coin:fmt(v,2)+' '+SY;
   if(!best){$('#cxOut').textContent='—';$('#cxSubOut').textContent=amt?'нет ордеров на эту сумму — поменяй сумму или фильтры':'';
     $('#cxList').innerHTML=amt?'<div class="empty">Нет подходящих ордеров</div>':'';return}
-  $('#cxOut').textContent=buy?fmtQ(+best.get.toFixed(2)):fmt(best.get,2);
-  $('#cxSubOut').textContent=`курс ${fmt(best.a.price)} ${SY} · ${EX[best.a.ex]?.name} · ${best.a.nick}`;
+  $('#cxOut').textContent=buy?fmtC(best.get):fmt(best.get,2);
+  $('#cxSubOut').textContent=`${EX[best.a.ex]?.name} · ${fmt(best.a.price)} ${SY}/USDT`+(viaSpot?` · 1 ${coin} = $${fmtC(px)} · через USDT`:` · ${best.a.nick}`);
   $('#cxList').innerHTML=rows.slice(0,15).map((r,i)=>{const a=r.a,e=EX[a.ex],loss=best.get-r.get;
     return `<div class="vr ${i===0?'top':''}"><div class="rk">${i===0?'⚡':i+1}</div>
-      <div class="md"><b>${buy?fmtQ(+r.get.toFixed(2))+' USDT':fmt(r.get,2)+' '+SY}</b>
-        <span>${e?.name} · ${fmt(a.price)} ${SY} · ${esc(a.nick)}${a.merchant?' ✓':''} · ${Math.round(a.orders)} орд.</span>
-        ${i>0&&loss>0?`<span class="loss">−${buy?fmtQ(+loss.toFixed(2))+' USDT':fmt(loss,0)+' '+SY} к лучшему</span>`:''}</div>
-      <button class="act ${buy?'g':'r'}" data-url="${esc(a.url)}" data-ex="${a.ex}" data-nick="${esc(a.nick)}" data-price="${a.price}">${buy?'Купить':'Продать'}</button></div>`}).join('')}
+      <div class="md"><b>${show(r.get)}</b>
+        <span>${e?.name} · ${fmt(a.price)} ${SY} · ${esc(a.nick)}${a.merchant?' ✓':''} · ${Math.round(a.orders)} орд.${viaSpot?` · ${fmtQ(+r.usdt.toFixed(2))} USDT`:''}</span>
+        ${i>0&&loss>0?`<span class="loss">−${buy?fmtC(loss)+' '+coin:fmt(loss,0)+' '+SY} к лучшему</span>`:''}</div>
+      <button class="act ${buy?'g':'r'}" data-url="${esc(a.url)}" data-ex="${a.ex}" data-nick="${esc(a.nick)}" data-price="${a.price}">${buy?'Купить':'Продать'}</button></div>`}).join('')+
+    (viaSpot?`<div style="color:var(--dim);font-size:11px;margin-top:10px;line-height:1.5">${buy?`Покупаешь USDT на P2P → меняешь на ${coin} в споте биржи`:`Меняешь ${coin} на USDT в споте → продаёшь USDT на P2P`} (комиссия спота 0,1% учтена).</div>`:'')}
 let cxT;$('#cxIn').oninput=()=>{clearTimeout(cxT);cxT=setTimeout(calcRender,120)};
 $('#cxQuick').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;haptic();$('#cxIn').value=b.dataset.q;calcRender()};
 $('#cxSwap').onclick=async()=>{haptic('medium');const out=$('#cxOut').textContent;
   S.cx.dir=S.cx.dir==='buy'?'sell':'buy';save('cxDir',S.cx.dir);$('#cxSwap').classList.toggle('spin');
-  const v=pn(out);$('#cxIn').value=v?(S.cx.dir==='buy'?Math.round(v):+v.toFixed(2)):(S.cx.dir==='buy'?10000:100);
+  const v=pn(out);$('#cxIn').value=v?(S.cx.dir==='buy'?Math.round(v):+v.toPrecision(6)):(S.cx.dir==='buy'?10000:100);
   try{await loadCalc(true)}catch(e){toast(e.message)}};
 $('#cxCurIn').onclick=$('#cxCurOut').onclick=e=>{const fiatBtn=(S.cx.dir==='buy')===(e.currentTarget.id==='cxCurIn');
-  if(fiatBtn)$('#fiatBtn').click();else toast('Сейчас доступен USDT')};
+  if(fiatBtn)$('#fiatBtn').click();else coinSheet()};
 
 /* профиль */
 const BANNER_LIST=['onyx','radar','emerald','ruby','gold','ice'];
